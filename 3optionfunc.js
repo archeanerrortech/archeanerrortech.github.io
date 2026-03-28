@@ -23,7 +23,6 @@ function test() {
     var date1=final[3];
     var gho=final[3].split("-");
     var date=gho[2]+"-"+gho[1]+"-"+gho[0];
-   var con=final[3];
    var con=final[4];
    var vehicle=final[5];
    var refer=final[7];
@@ -960,10 +959,6 @@ function test() {
      }
      prac[timestamp]=pra;
      localStorage.setItem("unsaved",JSON.stringify(prac));
-     console.log(timestamp);
-     
-     
-     localStorage.setItem("unsaved",JSON.stringify(prac));
 
 
       /*
@@ -1152,10 +1147,6 @@ var dateTime = datee+'_'+time;
        prac = JSON.parse(localStorage.getItem("unsaved"));
      }
      prac[timestamp]=pra;
-     localStorage.setItem("unsaved",JSON.stringify(prac));
-     console.log(timestamp);
-     
-     
      localStorage.setItem("unsaved",JSON.stringify(prac));
 
 

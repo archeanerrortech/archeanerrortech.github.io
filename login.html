@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Login — Error Technologies</title>
+    <link rel="stylesheet" href="bootstrap.min.css" />
+    <style>
+      body {
+        background: #b7dfff;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: Arial, sans-serif;
+        margin: 0;
+      }
+      .login-card {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        padding: 40px 36px 32px;
+        width: 100%;
+        max-width: 380px;
+      }
+      .login-header {
+        text-align: center;
+        margin-bottom: 28px;
+      }
+      .login-header h2 {
+        color: #f32121;
+        font-weight: bold;
+        font-size: 26px;
+        margin-bottom: 4px;
+      }
+      .login-header p {
+        color: #666;
+        font-size: 13px;
+        margin: 0;
+      }
+      .form-group {
+        margin-bottom: 16px;
+      }
+      .form-group label {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 4px;
+        display: block;
+      }
+      .form-control:focus {
+        border-color: #f32121;
+        box-shadow: 0 0 0 3px rgba(243, 33, 33, 0.15);
+        outline: none;
+      }
+      .btn-login {
+        background: #f32121;
+        color: #fff;
+        border: none;
+        width: 100%;
+        padding: 11px;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 8px;
+        transition: background 0.2s;
+      }
+      .btn-login:hover {
+        background: #c81a1a;
+      }
+      .error-msg {
+        color: #f32121;
+        background: #fff0f0;
+        border: 1px solid #f32121;
+        border-radius: 5px;
+        padding: 9px 12px;
+        margin-bottom: 16px;
+        font-size: 14px;
+        display: none;
+      }
+      .info-msg {
+        color: #856404;
+        background: #fff3cd;
+        border: 1px solid #ffc107;
+        border-radius: 5px;
+        padding: 9px 12px;
+        margin-bottom: 16px;
+        font-size: 14px;
+        display: none;
+      }
+      .support-text {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 13px;
+        color: #555;
+        line-height: 1.6;
+      }
+      .support-text a {
+        color: #f32121;
+        font-weight: bold;
+        text-decoration: none;
+        font-size: 16px;
+      }
+      .support-text a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="login-card">
+      <div class="login-header">
+        <h2>oneStone</h2>
+        <p>Sign in to your account</p>
+      </div>
+
+      <div class="info-msg" id="expiredMsg">
+        Session expired, please login again.
+      </div>
+      <div class="error-msg" id="errorMsg">Invalid username or password.</div>
+
+      <form id="loginForm" onsubmit="return false;">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input
+            type="text"
+            class="form-control"
+            id="username"
+            placeholder="Enter username"
+            autocomplete="username"
+          />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            type="password"
+            class="form-control"
+            id="password"
+            placeholder="Enter password"
+            autocomplete="current-password"
+          />
+        </div>
+        <button class="btn-login" onclick="doLogin()">Login</button>
+      </form>
+
+      <div class="support-text">
+        OneStone &mdash; Incase of Trouble Logging In ReachOut to
+        <a href="tel:+919121665885" class="phone-number">+91 9121665885</a>
+      </div>
+    </div>
+
+    <script>
+      var PASS_HASH =
+        "f3bcb069f76d9d319f203081e456f43dfb749291a9acaf8ae9e775c575446e54";
+      var SESSION_DURATION = 30 * 24 * 60 * 60 * 1000;
+
+      // If already logged in with a valid session, skip straight to the app
+      (function () {
+        var loggedIn = localStorage.getItem("nk_loggedIn");
+        var loginTime = parseInt(localStorage.getItem("nk_loginTime"), 10);
+        if (
+          loggedIn === "1" &&
+          loginTime &&
+          Date.now() - loginTime < SESSION_DURATION
+        ) {
+          window.location.replace("index.html");
+        }
+      })();
+
+      // Show session-expired banner when redirected with ?expired=1
+      if (window.location.search.indexOf("expired=1") !== -1) {
+        document.getElementById("expiredMsg").style.display = "block";
+      }
+
+      async function doLogin() {
+        var username = document.getElementById("username").value.trim();
+        var password = document.getElementById("password").value;
+        var errorMsg = document.getElementById("errorMsg");
+        var expiredMsg = document.getElementById("expiredMsg");
+
+        errorMsg.style.display = "none";
+        expiredMsg.style.display = "none";
+
+        if (username !== "admin") {
+          errorMsg.style.display = "block";
+          return;
+        }
+
+        // Hash the entered password with SHA-256 via Web Crypto API
+        var encoder = new TextEncoder();
+        var data = encoder.encode(password);
+        var hashBuffer = await crypto.subtle.digest("SHA-256", data);
+        var hashArray = Array.from(new Uint8Array(hashBuffer));
+        var hashHex = hashArray
+          .map(function (b) {
+            return b.toString(16).padStart(2, "0");
+          })
+          .join("");
+
+        if (hashHex !== PASS_HASH) {
+          errorMsg.style.display = "block";
+          return;
+        }
+
+        localStorage.setItem("nk_loggedIn", "1");
+        localStorage.setItem("nk_loginTime", Date.now().toString());
+        window.location.replace("index.html");
+      }
+
+      // Submit on Enter key
+      document
+        .getElementById("loginForm")
+        .addEventListener("keypress", function (e) {
+          if (e.key === "Enter") doLogin();
+        });
+    </script>
+  </body>
+</html>

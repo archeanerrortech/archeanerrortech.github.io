@@ -24,7 +24,6 @@ var phone=final[2];
 var date1=final[3];
 var gho=final[3].split("-");
 var date=gho[2]+"-"+gho[1]+"-"+gho[0];
-var con=final[3];
 var con=final[4];
 var vehicle=final[5];
 var refer=final[7];
@@ -84,7 +83,6 @@ var ghj=xv;
 
 }
 var xv=b[16];
-alert(xv);
 c=1;
 
 output+='<tr> <th colspan="5">Colour:&nbsp&nbsp'+b[0]+'</th><th colspan="4">Lot Id:&nbsp&nbsp'+b[17]+'</th>';
@@ -354,7 +352,6 @@ $("#ex").append(output);
      }
      prac[timestamp]=pra;
      localStorage.setItem("unsaved",JSON.stringify(prac));
-     console.log(timestamp);
 
        /*
     * by NK to download as file
@@ -561,18 +558,11 @@ var dateTime = datee+'_'+time;
      //alert("1");
      
      var prac={};
-     console.log(JSON.parse(localStorage.getItem("unsaved")));
-     console.log('..........');
      if(localStorage.getItem("unsaved")){
        prac = JSON.parse(localStorage.getItem("unsaved"));
      }
      prac[timestamp]=pra;
-     //console.log(prac);
-     console.log(pra);
      localStorage.setItem("unsaved",JSON.stringify(prac));
-     console.log(prac);
-     console.log(JSON.stringify(prac));
-     console.log(timestamp);
      
 
 
